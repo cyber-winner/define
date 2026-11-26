@@ -47,7 +47,7 @@ Five small-schema tools (~350 tokens schema overhead total, zero npm dependencie
 
 | Tool | Purpose |
 |------|---------|
-| `define_map` | Character-budgeted repository symbol map (`file[symbol:line]`) |
+| `define_map` | Character-budgeted repository symbol map; auto-loads & syncs `.define/map.json`, or saves `.define/map.md` when `save=true` |
 | `define_outline` | File symbol skeleton with exact `start-end` line ranges |
 | `define_slice` | Read only a named symbol body or bounded line range |
 | `define_search` | Grouped `rg`/Node search capped by `max_matches` and trimmed lines |
@@ -71,7 +71,7 @@ Switch session intensity at any time with `/define [strict|balanced|light|off|st
 | `light` | Non-blocking tips only | Non-blocking | Concise |
 | `off` | Disabled | Disabled | Default host behavior |
 
-Skills & slash commands: `/define`, `/define-map`, `/define-slice`, `/define-budget`, `/define-audit`, `/define-help`.
+Skills & slash commands: `/define`, `/define-map` (persists `.define/map.md` + `.define/map.json` for instant automatic reuse in future sessions), `/define-slice`, `/define-budget`, `/define-audit`, `/define-help`.
 
 ## Verify locally
 

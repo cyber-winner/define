@@ -130,6 +130,24 @@ test('UserPromptSubmit handles mode switching and stats cleanly', () => {
       { DEFINE_STATE_DIR: stateDir, CLAUDE_PLUGIN_ROOT: '/p' }
     );
     assert.deepEqual(normal, {});
+
+    // /define-map creates .define/map.md + .define/map.json, and SessionStart reuses it
+    fs.writeFileSync(path.join(tmp, 'app.js'), 'export function mainLoop() { return 42; }\n');
+    const mapRes = runHook(
+      'define-prompt.js',
+      { cwd: tmp, prompt: '/define-map' },
+      { DEFINE_STATE_DIR: stateDir, CLAUDE_PLUGIN_ROOT: '/p' }
+    );
+    assert.match(mapRes.hookSpecificOutput.additionalContext, /DEFINE REPO MAP SAVED/);
+    assert.equal(fs.existsSync(path.join(tmp, '.define', 'map.md')), true);
+
+    const sessionReused = runHook(
+      'define-session.js',
+      { cwd: tmp },
+      { DEFINE_STATE_DIR: stateDir, CLAUDE_PLUGIN_ROOT: '/p' }
+    );
+    assert.match(sessionReused.hookSpecificOutput.additionalContext, /cached map:/);
+    assert.match(sessionReused.hookSpecificOutput.additionalContext, /mainLoop:1/);
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }

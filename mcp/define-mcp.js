@@ -4,26 +4,28 @@
 const { spawn } = require('child_process');
 const path = require('path');
 const {
-  buildRepoMap,
   getOutline,
   readSlice,
   searchCode,
 } = require('../lib/symbols');
+const { getPersistentMap } = require('../lib/repomap');
 const { condenseOutput } = require('../lib/condense');
 
-const SERVER_INFO = { name: 'define', version: '1.0.1' };
+const SERVER_INFO = { name: 'define', version: '1.0.2' };
 const PROTOCOL_VERSION = '2024-11-05';
 
 const TOOLS = [
   {
     name: 'define_map',
-    description: 'Compact codebase symbol map (files, functions, classes, line numbers) within a char budget.',
+    description: 'Compact repo symbol map; auto-uses .define/map.json when cached, or saves .define/map.md when save=true.',
     inputSchema: {
       type: 'object',
       properties: {
         root: { type: 'string', description: 'Directory path (defaults to cwd)' },
         query: { type: 'string', description: 'Optional keywords to prioritize matching paths' },
         budget: { type: 'number', description: 'Max characters (default 2200)' },
+        save: { type: 'boolean', description: 'Persist full map to .define/map.md & .define/map.json' },
+        refresh: { type: 'boolean', description: 'Force full rescan of the persistent map' },
       },
     },
   },
@@ -133,7 +135,12 @@ async function callTool(name, args = {}) {
   const root = args.root ? path.resolve(args.root) : process.cwd();
   switch (name) {
     case 'define_map': {
-      return buildRepoMap({ root, query: args.query, budget: args.budget });
+      return getPersistentMap(root, {
+        query: args.query,
+        budget: args.budget,
+        save: Boolean(args.save),
+        refresh: Boolean(args.refresh),
+      });
     }
     case 'define_outline': {
       if (!args.path) throw new Error('path is required');

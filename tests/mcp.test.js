@@ -2,6 +2,8 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
 
@@ -91,6 +93,19 @@ test('MCP stdio server handles initialize, tools/list, and all 5 define_* tools'
       arguments: { pattern: 'condenseOutput', root: REPO_ROOT },
     });
     assert.match(searchRes.result.content[0].text, /lib\/condense\.js/);
+
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'define-mcp-map-'));
+    try {
+      fs.writeFileSync(path.join(tmp, 'srv.js'), 'export function serve() {}\n');
+      const saveMap = await rpc(9, 'tools/call', {
+        name: 'define_map',
+        arguments: { root: tmp, save: true },
+      });
+      assert.match(saveMap.result.content[0].text, /saved \.define\/map\.md/);
+      assert.equal(fs.existsSync(path.join(tmp, '.define', 'map.md')), true);
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
   } finally {
     child.stdin.end();
     child.kill();

@@ -2,7 +2,7 @@
 
 Produce the shortest, highest-quality solution with minimal context tokens.
 
-1. **Locate first**: Never read whole files blindly. Run `define_map`, `define_outline`, or `define_search` (`rg -n`) first, then read only the needed symbol or range via `define_slice`.
+1. **Locate first**: Check `.define/map.md` if present, or run `define_map`, `define_outline`, or `define_search` (`rg -n`) first; read only the needed symbol or range via `define_slice`. Never read whole files blindly.
 2. **No re-reads**: Never re-read lines already in context unless edited.
 3. **Silence noise**: Prefer `define_run` for tests, diffs, and builds, or pass quiet/bounded flags (`--no-pager`, `-q`, `--tb=short`, `--stat`, `-n 20`). Never run unbounded `find .`, `cat <large-file>`, or `grep -r` over `node_modules`/`.git`/`dist`.
 4. **Shortest best solution**: Take the first rung that holds: (a) skip features/options nobody asked for, (b) reuse existing repo helpers/patterns, (c) use stdlib, native features, or installed deps, (d) write the clearest, smallest complete diff. Deletion beats addition; skip unrequested abstractions, wrappers, boilerplate, and docstrings on untouched code.

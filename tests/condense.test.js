@@ -56,3 +56,11 @@ test('condenseOutput skips lockfile hunks in git diff', () => {
   assert.doesNotMatch(out.text, /"huge": "noise"/);
   assert.match(out.text, /\+const a = 2;/);
 });
+
+test('condenseOutput preserves CRLF lines while resolving spinner \\r overwrites', () => {
+  const raw = 'spinner\rfirst_line\r\nsecond_line\r\n';
+  const out = condenseOutput(raw, { command: 'echo ok', exitCode: 0 });
+  assert.match(out.text, /first_line/);
+  assert.match(out.text, /second_line/);
+  assert.doesNotMatch(out.text, /spinner/);
+});

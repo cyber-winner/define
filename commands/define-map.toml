@@ -1,2 +1,2 @@
-description = "Map repository symbols within a tight token budget"
-prompt = "Call define_map (with query='{{args}}' if non-empty) and define_search if needed. Summarize the structure and key file:line coordinates concisely without reading full files."
+description = "Build and persist a whole-repo map (.define/map.md) reused automatically in future sessions"
+prompt = "Call define_map with save=true (add refresh=true if '{{args}}' includes --refresh, or query='{{args}}' otherwise) to generate .define/map.md and .define/map.json so future sessions reuse the repo structure automatically. Summarize file/symbol counts and key entry points concisely."

@@ -1,6 +1,6 @@
 {
   "name": "define",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Token-lean, peak-efficiency plugin: locate-first rules, symbol/slice/condense MCP tools, and smart read/command guardrails.",
   "author": {
     "name": "cyber-winner",

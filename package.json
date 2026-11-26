@@ -1,6 +1,6 @@
 {
   "name": "define-plugin",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Token-lean, peak-efficiency plugin for Claude Code, Codex, Antigravity, Gemini CLI, and Copilot CLI.",
   "license": "MIT",
   "author": "cyber-winner (https://github.com/cyber-winner)",
@@ -25,7 +25,8 @@
   ],
   "bin": {
     "define-mcp": "mcp/define-mcp.js",
-    "define-condense": "scripts/condense.js"
+    "define-condense": "scripts/condense.js",
+    "define-map": "scripts/map.js"
   },
   "scripts": {
     "test": "node --test tests/symbols.test.js tests/condense.test.js tests/hooks.test.js tests/mcp.test.js",

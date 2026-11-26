@@ -1,15 +1,18 @@
 ---
 name: define-map
 description: >
-  Map a repository or directory with minimal tokens using define_map and
-  define_search instead of recursive directory listing or full-file reads.
+  Create or refresh a persistent repository map (.define/map.md & .define/map.json)
+  that future sessions automatically reuse so the AI never re-learns the codebase structure.
+argument-hint: "[--refresh | query]"
 ---
 
 # /define-map
 
-Build a minimal mental model of the codebase before reading files.
+Build and persist a compact whole-repository structural map for immediate and future reuse.
 
-1. Run `define_map` (optionally with `query` matching the feature/bug keywords and `budget: 2200`).
-2. If you need call sites or definitions across files, run `define_search` with `max_matches: 30`.
-3. Only inspect candidate files via `define_outline` first, then `define_slice` for the exact symbol.
-4. Report the architecture or located entry points as compact `file:line` bullets.
+1. Call `define_map` with `save: true` (add `refresh: true` if `--refresh` was requested, or `query` if narrowing).
+   - Without MCP, run `node scripts/map.js` (or `define-map`).
+2. This writes:
+   - `.define/map.md` — human- and agent-readable structural index (stack, entry points, scripts, files, and `symbol:line` ranges).
+   - `.define/map.json` — incremental `mtime`/`size` cache. Future sessions (`SessionStart` hook and `define_map`) automatically detect `.define/map.json`, refresh only modified files in milliseconds, and reuse the map with zero re-exploration.
+3. Confirm in 2–4 concise lines: file/symbol counts saved, stack/entry points, and `.define/map.md`.

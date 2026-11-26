@@ -14,6 +14,7 @@ const {
   writeDefaultMode,
 } = require('../lib/config');
 const { getDefineInstructions } = require('../lib/instructions');
+const { formatCompactMap, syncRepoMap } = require('../lib/repomap');
 const { emitUserPrompt, readStdinJson } = require('./define-runtime');
 
 async function main() {
@@ -26,6 +27,22 @@ async function main() {
   if (isDeactivationPhrase(lower)) {
     clearMode(host, projectRoot);
     emitUserPrompt(host, 'DEFINE MODE OFF for this project session.');
+    return;
+  }
+
+  // Handle /define-map [query] [--refresh] or /define map ...
+  const mapMatch = lower.match(/^[/@$](?:define:)?define-map(?:\s+(.*))?$/);
+  const subMapMatch = !mapMatch && lower.match(/^[/@$](?:define:)?define\s+map(?:\s+(.*))?$/);
+  if (mapMatch || subMapMatch) {
+    const rest = ((mapMatch || subMapMatch)[1] || '').trim();
+    const force = /--refresh|-r\b/.test(rest);
+    const query = rest.replace(/--refresh|-r\b/g, '').trim();
+    const res = syncRepoMap(projectRoot, { force, write: true });
+    const compact = formatCompactMap(res.data, { query, budget: 2200 });
+    emitUserPrompt(
+      host,
+      `DEFINE REPO MAP SAVED: ${res.stats.totalFiles} files, ${res.stats.totalSymbols} symbols -> .define/map.md (cached in .define/map.json for automatic reuse in future sessions).\n\n${compact}`
+    );
     return;
   }
 

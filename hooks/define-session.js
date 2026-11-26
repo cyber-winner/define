@@ -9,7 +9,7 @@ const {
   setMode,
 } = require('../lib/config');
 const { getDefineInstructions } = require('../lib/instructions');
-const { buildRepoMap } = require('../lib/symbols');
+const { getPersistentMap } = require('../lib/repomap');
 const { emitSessionStart, readStdinJson } = require('./define-runtime');
 
 async function main() {
@@ -29,7 +29,7 @@ async function main() {
   let context = getDefineInstructions(mode);
   if (process.env.DEFINE_MAP !== '0') {
     try {
-      const map = buildRepoMap({ root: projectRoot, budget: 1400 });
+      const map = getPersistentMap(projectRoot, { budget: 1800 });
       if (map) context += '\n\n' + map;
     } catch {
       // Non-fatal if cwd cannot be mapped

@@ -14,6 +14,7 @@ const {
   readSlice,
   searchCode,
 } = require('../lib/symbols');
+const { getPersistentMap, syncRepoMap } = require('../lib/repomap');
 
 test('extractOutlineFromText extracts JS functions, classes, and exact line spans', () => {
   const src = [
@@ -115,4 +116,35 @@ test('isLockOrMinified identifies lockfiles and bundles', () => {
   assert.equal(isLockOrMinified('package-lock.json'), true);
   assert.equal(isLockOrMinified('web/dist/app.min.js'), true);
   assert.equal(isLockOrMinified('src/index.ts'), false);
+});
+
+test('syncRepoMap persists .define/map.md and .define/map.json and incrementally updates', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'define-repomap-'));
+  try {
+    fs.writeFileSync(path.join(tmp, 'package.json'), JSON.stringify({ name: 'demo', main: 'src/index.js', scripts: { test: 'node --test' } }));
+    fs.mkdirSync(path.join(tmp, 'src'), { recursive: true });
+    fs.writeFileSync(path.join(tmp, 'src', 'index.js'), 'export function boot() { return 1; }\n');
+
+    const first = syncRepoMap(tmp);
+    assert.equal(first.stats.added, 2);
+    assert.equal(fs.existsSync(first.paths.mdPath), true);
+    assert.equal(fs.existsSync(first.paths.jsonPath), true);
+    assert.match(first.markdown, /# Repo Map: demo/);
+    assert.match(first.markdown, /boot:1/);
+
+    // Second run with no changes reuses cache cleanly
+    const second = syncRepoMap(tmp);
+    assert.equal(second.dirty, false);
+    assert.equal(second.stats.cached, 2);
+
+    // Modifying one file incrementally updates only that file
+    fs.writeFileSync(path.join(tmp, 'src', 'index.js'), 'export function boot() { return 1; }\nexport function extra() { return 2; }\n');
+    const third = syncRepoMap(tmp);
+    assert.equal(third.dirty, true);
+    assert.equal(third.stats.updated, 1);
+    assert.equal(third.stats.cached, 1);
+    assert.match(getPersistentMap(tmp), /extra:2/);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
 });
