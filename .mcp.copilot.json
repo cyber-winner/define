@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "define": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["${PLUGIN_ROOT}/mcp/define-mcp.js"]
+    }
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "define-session": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "node hooks/define-session.js",
+        "timeout": 10
+      }
+    ]
+  },
+  "define-pretool": {
+    "PreToolUse": [
+      {
+        "matcher": "read_file|view_file|run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node hooks/define-pretool.js",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
+  "define-posttool": {
+    "PostToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node hooks/define-posttool.js",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

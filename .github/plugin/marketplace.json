@@ -1,0 +1,20 @@
+{
+  "name": "define",
+  "description": "Token-lean, peak-efficiency plugin for AI coding agents.",
+  "owner": {
+    "name": "DEFINE"
+  },
+  "plugins": [
+    {
+      "name": "define",
+      "description": "Cuts agent token usage while keeping peak accuracy via locate-first rules, outline/slice/condense MCP tools, and read/command guardrails.",
+      "source": "./",
+      "category": "productivity",
+      "tags": ["tokens", "efficiency", "mcp", "hooks"],
+      "commands": "commands/",
+      "skills": "skills/",
+      "hooks": "hooks/copilot-hooks.json",
+      "mcpServers": ".mcp.copilot.json"
+    }
+  ]
+}

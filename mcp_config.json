@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "define": {
+      "command": "node",
+      "args": ["mcp/define-mcp.js"]
+    }
+  }
+}

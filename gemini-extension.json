@@ -1,0 +1,12 @@
+{
+  "name": "define",
+  "version": "1.0.0",
+  "description": "Token-lean, peak-efficiency agent extension: locate-first rules, symbol/slice/condense MCP tools, and read/command hooks.",
+  "contextFileName": "AGENTS.md",
+  "mcpServers": {
+    "define": {
+      "command": "node",
+      "args": ["${extensionPath}/mcp/define-mcp.js"]
+    }
+  }
+}

@@ -1,0 +1,2 @@
+description = "Inspect DEFINE token budget stats and context hygiene"
+prompt = "Report DEFINE mode and token-saving stats if available, and inspect ignore files, instruction files, and noisy script defaults for avoidable token waste without editing code."

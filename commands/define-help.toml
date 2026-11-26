@@ -1,0 +1,2 @@
+description = "Quick reference for DEFINE modes, commands, and MCP tools"
+prompt = "Print a concise reference for /define [strict|balanced|light|off|stats], /define-map, /define-slice, /define-budget, /define-audit, and MCP tools (define_map, define_outline, define_slice, define_search, define_run). Change no code."

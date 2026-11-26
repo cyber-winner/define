@@ -1,0 +1,2 @@
+description = "Inspect file symbol outline and read only the needed slice"
+prompt = "Call define_outline on the target path in '{{args}}', then call define_slice for only the requested symbol or bounded line range."

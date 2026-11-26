@@ -1,0 +1,11 @@
+{
+  "name": "define",
+  "version": "1.0.0",
+  "description": "Token-lean, peak-efficiency plugin: locate-first rules, symbol/slice/condense MCP tools, and smart read/command guardrails.",
+  "license": "MIT",
+  "keywords": ["tokens", "efficiency", "context", "mcp", "hooks"],
+  "commands": "commands/",
+  "skills": "skills/",
+  "hooks": "hooks/copilot-hooks.json",
+  "mcpServers": ".mcp.copilot.json"
+}

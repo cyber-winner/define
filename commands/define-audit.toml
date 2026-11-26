@@ -1,0 +1,2 @@
+description = "Audit workspace configs and scripts for token bloat (read-only)"
+prompt = "Audit instruction files, ignore files, oversized monolith files, and noisy test/build commands for token waste. Report ranked file:line findings and smallest fixes. Change no code."

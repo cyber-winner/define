@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "hooks": {
+    "sessionStart": [
+      {
+        "type": "command",
+        "bash": "node -e \"require(require('path').join((process.env.PLUGIN_ROOT||process.env.CLAUDE_PLUGIN_ROOT||'.').split(String.fromCharCode(92)).join('/'),'hooks/define-session.js'))\" || exit 0",
+        "powershell": "if (Get-Command node -ErrorAction SilentlyContinue) { node -e \"require(require('path').join((@($env:PLUGIN_ROOT,$env:CLAUDE_PLUGIN_ROOT,'.')|Where-Object{$_}|Select-Object -First 1).Replace([char]92,'/'),'hooks/define-session.js'))\" }",
+        "timeoutSec": 10
+      }
+    ],
+    "userPromptSubmitted": [
+      {
+        "type": "command",
+        "bash": "node -e \"require(require('path').join((process.env.PLUGIN_ROOT||process.env.CLAUDE_PLUGIN_ROOT||'.').split(String.fromCharCode(92)).join('/'),'hooks/define-prompt.js'))\" || exit 0",
+        "powershell": "if (Get-Command node -ErrorAction SilentlyContinue) { node -e \"require(require('path').join((@($env:PLUGIN_ROOT,$env:CLAUDE_PLUGIN_ROOT,'.')|Where-Object{$_}|Select-Object -First 1).Replace([char]92,'/'),'hooks/define-prompt.js'))\" }",
+        "timeoutSec": 10
+      }
+    ],
+    "preToolUse": [
+      {
+        "type": "command",
+        "bash": "node -e \"require(require('path').join((process.env.PLUGIN_ROOT||process.env.CLAUDE_PLUGIN_ROOT||'.').split(String.fromCharCode(92)).join('/'),'hooks/define-pretool.js'))\" || exit 0",
+        "powershell": "if (Get-Command node -ErrorAction SilentlyContinue) { node -e \"require(require('path').join((@($env:PLUGIN_ROOT,$env:CLAUDE_PLUGIN_ROOT,'.')|Where-Object{$_}|Select-Object -First 1).Replace([char]92,'/'),'hooks/define-pretool.js'))\" }",
+        "timeoutSec": 10
+      }
+    ],
+    "postToolUse": [
+      {
+        "type": "command",
+        "bash": "node -e \"require(require('path').join((process.env.PLUGIN_ROOT||process.env.CLAUDE_PLUGIN_ROOT||'.').split(String.fromCharCode(92)).join('/'),'hooks/define-posttool.js'))\" || exit 0",
+        "powershell": "if (Get-Command node -ErrorAction SilentlyContinue) { node -e \"require(require('path').join((@($env:PLUGIN_ROOT,$env:CLAUDE_PLUGIN_ROOT,'.')|Where-Object{$_}|Select-Object -First 1).Replace([char]92,'/'),'hooks/define-posttool.js'))\" }",
+        "timeoutSec": 5
+      }
+    ]
+  }
+}

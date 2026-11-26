@@ -1,0 +1,20 @@
+{
+  "name": "define",
+  "version": "1.0.0",
+  "description": "Token-lean, peak-efficiency plugin: locate-first rules, symbol/slice/condense MCP tools, and smart read/command guardrails.",
+  "author": {
+    "name": "DEFINE"
+  },
+  "license": "MIT",
+  "keywords": ["tokens", "efficiency", "context", "mcp", "hooks"],
+  "hooks": ["./hooks/claude-codex-hooks.json"],
+  "mcpServers": "./.mcp.json",
+  "commands": [
+    "./commands/define.md",
+    "./commands/define-map.md",
+    "./commands/define-slice.md",
+    "./commands/define-budget.md",
+    "./commands/define-audit.md",
+    "./commands/define-help.md"
+  ]
+}

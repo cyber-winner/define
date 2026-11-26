@@ -1,0 +1,17 @@
+{
+  "name": "define-plugin",
+  "version": "1.0.0",
+  "description": "Cross-agent token-efficiency plugin for Claude Code, Codex, Antigravity, Gemini CLI, and Copilot CLI.",
+  "license": "MIT",
+  "bin": {
+    "define-mcp": "mcp/define-mcp.js",
+    "define-condense": "scripts/condense.js"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "check": "node scripts/check-sync.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

@@ -1,0 +1,2 @@
+description = "Map repository symbols within a tight token budget"
+prompt = "Call define_map (with query='{{args}}' if non-empty) and define_search if needed. Summarize the structure and key file:line coordinates concisely without reading full files."

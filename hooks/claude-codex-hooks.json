@@ -1,0 +1,63 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node -e \"require(require('path').join((process.env.CLAUDE_PLUGIN_ROOT||'.').split(String.fromCharCode(92)).join('/'),'hooks/define-session.js'))\"",
+            "timeout": 10,
+            "statusMessage": "Loading define token optimizer..."
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node -e \"require(require('path').join((process.env.CLAUDE_PLUGIN_ROOT||'.').split(String.fromCharCode(92)).join('/'),'hooks/define-prompt.js'))\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node -e \"require(require('path').join((process.env.CLAUDE_PLUGIN_ROOT||'.').split(String.fromCharCode(92)).join('/'),'hooks/define-subagent.js'))\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Read|Bash|Grep|read_file|view_file|shell|exec_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node -e \"require(require('path').join((process.env.CLAUDE_PLUGIN_ROOT||'.').split(String.fromCharCode(92)).join('/'),'hooks/define-pretool.js'))\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Read|Bash|Grep|read_file|view_file|shell|exec_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node -e \"require(require('path').join((process.env.CLAUDE_PLUGIN_ROOT||'.').split(String.fromCharCode(92)).join('/'),'hooks/define-posttool.js'))\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

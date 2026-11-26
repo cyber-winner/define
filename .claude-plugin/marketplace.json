@@ -1,0 +1,16 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "define",
+  "description": "Token-lean, peak-efficiency plugin for AI coding agents.",
+  "owner": {
+    "name": "DEFINE"
+  },
+  "plugins": [
+    {
+      "name": "define",
+      "description": "Cuts agent token usage while keeping peak accuracy: locate-first rules, outline/slice/search/condense MCP tools, and read/command guardrails.",
+      "source": "./",
+      "category": "productivity"
+    }
+  ]
+}

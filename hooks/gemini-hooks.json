@@ -1,0 +1,48 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${extensionPath}/hooks/define-session.js\""
+          }
+        ]
+      }
+    ],
+    "BeforeAgent": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${extensionPath}/hooks/define-prompt.js\""
+          }
+        ]
+      }
+    ],
+    "BeforeTool": [
+      {
+        "matcher": "read_file|run_shell_command|grep_search",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${extensionPath}/hooks/define-pretool.js\""
+          }
+        ]
+      }
+    ],
+    "AfterTool": [
+      {
+        "matcher": "read_file|run_shell_command|grep_search",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${extensionPath}/hooks/define-posttool.js\""
+          }
+        ]
+      }
+    ]
+  }
+}
