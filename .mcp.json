@@ -2,7 +2,10 @@
   "mcpServers": {
     "define": {
       "command": "node",
-      "args": ["${CLAUDE_PLUGIN_ROOT}/mcp/define-mcp.js"]
+      "args": [
+        "-e",
+        "const fs=require('fs'),p=require('path'),os=require('os'),h=process.env.CODEX_HOME||p.join(os.homedir(),'.codex');const roots=[process.env.CLAUDE_PLUGIN_ROOT,process.env.PLUGIN_ROOT,'${CLAUDE_PLUGIN_ROOT}',p.join(os.homedir(),'.gemini/config/plugins/define')].filter(Boolean);const codexDir=p.join(h,'plugins/cache/define/define');try{for(const v of fs.readdirSync(codexDir))roots.push(p.join(codexDir,v));}catch{}const f=roots.map(r=>p.join(r,'mcp/define-mcp.js')).find(x=>fs.existsSync(x));if(!f){process.stderr.write('define-mcp.js not found\\n');process.exit(1);}require(f).start();"
+      ]
     }
   }
 }

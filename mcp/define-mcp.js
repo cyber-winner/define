@@ -314,15 +314,18 @@ function pumpMessages() {
   }
 }
 
-if (require.main === module) {
+function start() {
   process.stdin.on('data', (chunk) => {
     buffer = Buffer.concat([buffer, chunk]);
     pumpMessages();
   });
   process.stdin.on('end', () => {
-    // Allow any in-flight tool call to finish cleanly
     setImmediate(() => {});
   });
 }
 
-module.exports = { TOOLS, callTool };
+if (require.main === module) {
+  start();
+}
+
+module.exports = { TOOLS, callTool, start };
