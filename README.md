@@ -1,31 +1,86 @@
 # define
 
-Token-lean, peak-efficiency plugin for **Claude Code**, **Codex**, **Antigravity**, **Gemini CLI**, and **GitHub Copilot CLI**.
+**Zero-dependency token-efficiency plugin for Claude Code, Codex, Antigravity, Gemini CLI, and GitHub Copilot CLI.**
 
-## How it cuts tokens without cutting quality
+AI coding agents burn most of their context window on blind full-file reads, noisy test/build logs, lockfiles, and retry loops from missed callers. **define** fixes the plumbing—not just the prompt—so agents spend fewer tokens while staying accurate on edge cases and tests.
 
-1. **Zero-dep MCP server (`mcp/define-mcp.js`)**:
-   - `define_map`: compact codebase symbol map within a character budget.
-   - `define_outline`: file symbol skeleton with exact `start-end` line ranges (~90% fewer tokens than reading full files).
-   - `define_slice`: reads only a named symbol or bounded line range.
-   - `define_search`: grouped, capped (`max_matches`) regex/text search with trimmed snippets.
-   - `define_run`: runs commands/tests/diffs and condenses ANSI/spinners/passing noise while keeping all errors and exit codes.
-2. **Smart Lifecycle Hooks (`hooks/`)**:
-   - `SessionStart`: injects ~220-token ruleset + compact 1-screen repo map once per session.
-   - `PreToolUse` / `BeforeTool`: blocks unbounded reads of lockfiles, minified assets, and huge files (attaching the file's symbol outline in the denial so the next read is surgical), plus guards unbounded `find` / `cat <large-file>`.
-   - `PostToolUse` / `AfterTool`: tracks estimated tokens saved and nudges once on noisy outputs.
-   - `SubagentStart`: keeps spawned subagents surgical and citation-only.
-   - `UserPromptSubmit` / `BeforeAgent`: handles `/define [strict|balanced|light|off|stats|default <mode>]` with zero per-turn overhead on normal prompts.
-3. **Portable Rules, Skills & Commands**:
-   - `/define`, `/define-map`, `/define-slice`, `/define-budget`, `/define-audit`, `/define-help`.
+## Install from GitHub
 
-## Modes
+**Claude Code** (two prompts):
+```text
+/plugin marketplace add cyber-winner/define
+```
+```text
+/plugin install define@define
+```
+
+**Codex**:
+```bash
+codex plugin marketplace add cyber-winner/define
+codex plugin add define@define
+```
+*(Open `/hooks` in Codex once to trust the lifecycle hooks, then start a new thread.)*
+
+**Antigravity**:
+```bash
+agy plugin install https://github.com/cyber-winner/define
+```
+
+**Gemini CLI**:
+```bash
+gemini extensions install https://github.com/cyber-winner/define
+node ~/.gemini/extensions/define/scripts/install-gemini-hooks.js
+```
+
+**GitHub Copilot CLI**:
+```bash
+copilot plugin marketplace add cyber-winner/define
+copilot plugin install define@define
+```
+
+See [INSTALL.md](INSTALL.md) for local checkouts, fallback rule files, and uninstall commands.
+
+## What ships inside
+
+### 1. Zero-dependency MCP server (`mcp/define-mcp.js`)
+Five small-schema tools (~350 tokens schema overhead total, zero npm dependencies, Node >= 18):
+
+| Tool | Purpose |
+|------|---------|
+| `define_map` | Character-budgeted repository symbol map (`file[symbol:line]`) |
+| `define_outline` | File symbol skeleton with exact `start-end` line ranges |
+| `define_slice` | Read only a named symbol body or bounded line range |
+| `define_search` | Grouped `rg`/Node search capped by `max_matches` and trimmed lines |
+| `define_run` | Run commands/tests/diffs and condense ANSI/spinners/passing noise while keeping all errors and exit codes |
+
+### 2. Cross-host lifecycle hooks (`hooks/`)
+- `SessionStart`: injects the ~230-token protocol and a 1-screen repo symbol map once per session.
+- `PreToolUse` / `BeforeTool`: blocks unbounded reads of lockfiles, minified assets, and large files (`>250` lines in `strict`, `>600` lines in `balanced`) and embeds the file's symbol outline in the denial so the next call is surgical; also blocks unbounded `find` / large `cat`.
+- `PostToolUse` / `AfterTool`: records estimated token savings and nudges once (cooldown-limited) on huge unfiltered outputs.
+- `SubagentStart`: injects a 2-line surgical-citation directive into spawned subagents.
+- `UserPromptSubmit` / `BeforeAgent`: handles `/define` mode switching and `/define stats` with **zero** extra prompt tokens on normal turns.
+
+### 3. Modes & Skills
+
+Switch session intensity at any time with `/define [strict|balanced|light|off|stats|default <mode>]`:
 
 | Mode | Unbounded read guard | Shell guard | Output style |
 |------|----------------------|-------------|--------------|
-| `strict` | Blocks >250 lines (with outline) | Blocks `cat` >220 lines, `find`, raw `grep -r` | Ultra-terse bullets/code |
-| `balanced` *(default)* | Blocks >600 lines & lockfiles; tips >250 lines | Blocks `cat` >450 lines & unbounded `find` | Concise, complete |
+| `strict` | Blocks `>250` lines (with outline) | Blocks `cat >220` lines, `find`, raw `grep -r` | Ultra-terse bullets/code |
+| `balanced` *(default)* | Blocks `>600` lines & lockfiles; tips `>250` lines | Blocks `cat >450` lines & unbounded `find` | Concise, complete |
 | `light` | Non-blocking tips only | Non-blocking | Concise |
 | `off` | Disabled | Disabled | Default host behavior |
 
-See [INSTALL.md](INSTALL.md) for per-agent installation and verification commands.
+Skills & slash commands: `/define`, `/define-map`, `/define-slice`, `/define-budget`, `/define-audit`, `/define-help`.
+
+## Verify locally
+
+```bash
+npm run check   # Validate all 16 JSON manifests, skills/commands, and rule parity
+npm test        # Run unit, hook contract, and MCP stdio protocol tests
+npm run bench   # Measure outline+slice and log-condenser byte/token savings
+```
+
+## License
+
+[MIT](LICENSE)

@@ -3,8 +3,11 @@
   "version": "1.0.0",
   "description": "Token-lean, peak-efficiency plugin: locate-first rules, symbol/slice/condense MCP tools, and smart read/command guardrails.",
   "author": {
-    "name": "DEFINE"
+    "name": "cyber-winner",
+    "url": "https://github.com/cyber-winner"
   },
+  "homepage": "https://github.com/cyber-winner/define",
+  "repository": "https://github.com/cyber-winner/define",
   "license": "MIT",
   "keywords": ["tokens", "efficiency", "context", "mcp", "hooks"],
   "skills": "./skills/",
@@ -14,9 +17,10 @@
     "displayName": "Define",
     "shortDescription": "Token-lean, peak-efficiency coding agent",
     "longDescription": "Reduces token usage via locate-first symbol outlines, bounded file slicing, command/test output condensing, and smart read/command guardrails.",
-    "developerName": "DEFINE",
+    "developerName": "cyber-winner",
     "category": "Productivity",
     "capabilities": ["Instructions", "Lifecycle hooks", "MCP tools"],
+    "websiteURL": "https://github.com/cyber-winner/define",
     "defaultPrompt": [
       "Map this repo with define_map before editing.",
       "Inspect symbols and read bounded slices with define_outline and define_slice.",

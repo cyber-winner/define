@@ -2,6 +2,12 @@
   "name": "define",
   "version": "1.0.0",
   "description": "Token-lean, peak-efficiency plugin: locate-first rules, symbol/slice/condense MCP tools, and smart read/command guardrails.",
+  "author": {
+    "name": "cyber-winner",
+    "url": "https://github.com/cyber-winner"
+  },
+  "homepage": "https://github.com/cyber-winner/define",
+  "repository": "https://github.com/cyber-winner/define",
   "license": "MIT",
   "keywords": ["tokens", "efficiency", "context", "mcp", "hooks"],
   "commands": "commands/",

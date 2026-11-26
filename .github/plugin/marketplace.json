@@ -2,7 +2,8 @@
   "name": "define",
   "description": "Token-lean, peak-efficiency plugin for AI coding agents.",
   "owner": {
-    "name": "DEFINE"
+    "name": "cyber-winner",
+    "url": "https://github.com/cyber-winner"
   },
   "plugins": [
     {
