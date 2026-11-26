@@ -1,6 +1,6 @@
 {
   "name": "define",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Token-lean, peak-efficiency plugin: locate-first rules, symbol/slice/condense MCP tools, and read/command guardrails.",
   "logo": "assets/logo.svg"
 }

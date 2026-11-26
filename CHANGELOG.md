@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.0.1 — 2026-11-26
+
+- Sharpened core rules and skill guidance to enforce shortest, highest-quality solutions alongside minimal token usage (reuse repo helpers/stdlib first, minimal complete diffs, pass-1 correctness without sacrificing edge cases, validation, security, or tests).
+- Fixed Windows shell invocation (`shell: true`) in `define_run` (`mcp/define-mcp.js`) and `scripts/condense.js` so `cmd.exe` handles arguments and quoted strings reliably.
+
 ## v1.0.0 — 2026-11-26
 
 Initial open-source release of **define**:

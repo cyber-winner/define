@@ -1,2 +1,2 @@
-description = "Switch DEFINE token-efficiency mode (strict, balanced, light, off, stats)"
-prompt = "Apply DEFINE mode '{{args}}' (default: balanced; empty: report active mode). Rules: locate first with define_map/define_outline/define_search, read only needed symbols/ranges with define_slice, run tests/diffs via define_run or quiet flags, check callers before editing, and reply without fluff."
+description = "Switch DEFINE token-lean, best-code mode (strict, balanced, light, off, stats)"
+prompt = "Apply DEFINE mode '{{args}}' (default: balanced; empty: report active mode). Rules: locate first with define_map/define_outline/define_search, read only needed symbols/ranges with define_slice, run tests/diffs via define_run or quiet flags, choose the shortest best solution (reuse repo helpers & stdlib, skip unrequested boilerplate/wrappers, keep edge cases/validation/tests intact), check callers before editing, and reply without fluff."

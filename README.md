@@ -2,7 +2,7 @@
 
 **Zero-dependency token-efficiency plugin for Claude Code, Codex, Antigravity, Gemini CLI, and GitHub Copilot CLI.**
 
-AI coding agents burn most of their context window on blind full-file reads, noisy test/build logs, lockfiles, and retry loops from missed callers. **define** fixes the plumbing—not just the prompt—so agents spend fewer tokens while staying accurate on edge cases and tests.
+AI coding agents burn most of their context window on blind full-file reads, noisy test/build logs, lockfiles, bloated boilerplate, and retry loops from missed callers. **define** fixes both the **plumbing** and the **coding discipline** so agents produce the **shortest, best code** with **minimal tokens**.
 
 ## Install from GitHub
 

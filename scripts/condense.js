@@ -14,8 +14,8 @@ if (cmdArgs.length === 0) {
 }
 
 const command = cmdArgs.length === 1 ? cmdArgs[0] : cmdArgs.join(' ');
-const isWin = process.platform === 'win32';
-const res = spawnSync(isWin ? 'cmd.exe' : 'sh', isWin ? ['/d', '/s', '/c', command] : ['-c', command], {
+const res = spawnSync(command, [], {
+  shell: true,
   encoding: 'utf8',
   maxBuffer: 8 * 1024 * 1024,
 });

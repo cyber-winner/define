@@ -73,13 +73,20 @@ test('MCP stdio server handles initialize, tools/list, and all 5 define_* tools'
     });
     assert.match(runRes.result.content[0].text, /ok_from_define_run/);
     assert.match(runRes.result.content[0].text, /exit=0/);
-    const mapRes = await rpc(6, 'tools/call', {
+
+    const nodeRun = await rpc(6, 'tools/call', {
+      name: 'define_run',
+      arguments: { command: "node -e \"console.log('quoted_ok')\"", cwd: REPO_ROOT },
+    });
+    assert.match(nodeRun.result.content[0].text, /quoted_ok/);
+
+    const mapRes = await rpc(7, 'tools/call', {
       name: 'define_map',
       arguments: { root: REPO_ROOT, query: 'condense' },
     });
     assert.match(mapRes.result.content[0].text, /condense\.js/);
 
-    const searchRes = await rpc(7, 'tools/call', {
+    const searchRes = await rpc(8, 'tools/call', {
       name: 'define_search',
       arguments: { pattern: 'condenseOutput', root: REPO_ROOT },
     });

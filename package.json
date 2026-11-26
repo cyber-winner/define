@@ -1,6 +1,6 @@
 {
   "name": "define-plugin",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Token-lean, peak-efficiency plugin for Claude Code, Codex, Antigravity, Gemini CLI, and Copilot CLI.",
   "license": "MIT",
   "author": "cyber-winner (https://github.com/cyber-winner)",

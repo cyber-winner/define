@@ -11,7 +11,7 @@ const {
 } = require('../lib/symbols');
 const { condenseOutput } = require('../lib/condense');
 
-const SERVER_INFO = { name: 'define', version: '1.0.0' };
+const SERVER_INFO = { name: 'define', version: '1.0.1' };
 const PROTOCOL_VERSION = '2024-11-05';
 
 const TOOLS = [
@@ -90,10 +90,8 @@ const TOOLS = [
 
 function execShell(command, cwd, timeoutMs) {
   return new Promise((resolve) => {
-    const isWin = process.platform === 'win32';
-    const bin = isWin ? 'cmd.exe' : 'sh';
-    const args = isWin ? ['/d', '/s', '/c', command] : ['-c', command];
-    const child = spawn(bin, args, {
+    const child = spawn(command, [], {
+      shell: true,
       cwd: cwd || process.cwd(),
       stdio: ['ignore', 'pipe', 'pipe'],
       env: process.env,
