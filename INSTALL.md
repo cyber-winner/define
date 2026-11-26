@@ -66,6 +66,14 @@ copilot plugin install define@define
 
 Instruction-only fallback (Copilot Chat / IDE / project rule): copy `.github/copilot-instructions.md` (or `AGENTS.md`) into your repository or `~/.copilot/copilot-instructions.md`.
 
+## Cursor / OpenCode / Windsurf / Cline / Zed
+
+- **Cursor**: copy `.cursor/rules/define.mdc` into your project's `.cursor/rules/`.
+- **OpenCode**: add `"./.opencode/plugins"` to your project's `opencode.json` `"plugins"` array (or run from a checkout).
+- **Windsurf**: copy `.windsurf/rules/define.md` into `.windsurf/rules/`.
+- **Cline**: copy `.clinerules/define.md` into `.clinerules/` (or `~/.cline/rules/`).
+- **Zed / Amp / Goose / Jules**: auto-loads `AGENTS.md` from the repository root.
+
 ## Uninstall
 
 | Agent | Command |

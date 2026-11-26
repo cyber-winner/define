@@ -2,6 +2,7 @@ node_modules/
 .DS_Store
 *.log
 .env
+dist/
 bin/native/
 native/define-fast/target/
 native/define_py/__pycache__/

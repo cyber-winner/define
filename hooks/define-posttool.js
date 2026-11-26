@@ -31,7 +31,7 @@ async function main() {
   const projectRoot = getProjectRoot(payload);
   const mode = readMode(host, projectRoot) || getDefaultMode();
 
-  if (mode === 'off' || host === 'antigravity') {
+  if (mode === 'off') {
     emitPostTool(host, '');
     return;
   }
@@ -52,6 +52,11 @@ async function main() {
     }
     return s;
   });
+
+  if (host === 'antigravity') {
+    emitPostTool(host, '');
+    return;
+  }
 
   if (shouldNudge) {
     const estTok = Math.round(size / 4);

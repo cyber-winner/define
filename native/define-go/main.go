@@ -161,6 +161,13 @@ func main() {
 		return
 	}
 
+	maxSym := 80
+	if len(os.Args) >= 3 {
+		if n, err := fmt.Sscanf(os.Args[2], "%d", &maxSym); n != 1 || err != nil || maxSym <= 0 {
+			maxSym = 80
+		}
+	}
+
 	filename := "input.go"
 	if len(os.Args) >= 2 && os.Args[1] != "-" {
 		filename = os.Args[1]
@@ -169,7 +176,7 @@ func main() {
 			fmt.Fprintln(os.Stderr, err)
 			os.Exit(1)
 		}
-		_ = json.NewEncoder(os.Stdout).Encode(parseGoSource(filename, string(b), 80))
+		_ = json.NewEncoder(os.Stdout).Encode(parseGoSource(filename, string(b), maxSym))
 		return
 	}
 
@@ -177,5 +184,5 @@ func main() {
 	if err != nil {
 		os.Exit(1)
 	}
-	_ = json.NewEncoder(os.Stdout).Encode(parseGoSource(filename, string(raw), 80))
+	_ = json.NewEncoder(os.Stdout).Encode(parseGoSource(filename, string(raw), maxSym))
 }

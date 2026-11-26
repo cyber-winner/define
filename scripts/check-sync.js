@@ -39,12 +39,23 @@ const jsonFiles = [
 for (const f of jsonFiles) checkJson(f);
 
 // Check rule file parity
-const ruleFiles = ['AGENTS.md', 'rules/AGENTS.md', '.github/copilot-instructions.md'];
-const ruleContents = ruleFiles.map((f) => fs.readFileSync(path.join(ROOT, f), 'utf8'));
+const ruleFiles = [
+  'AGENTS.md',
+  'rules/AGENTS.md',
+  '.github/copilot-instructions.md',
+  '.windsurf/rules/define.md',
+  '.clinerules/define.md',
+];
+const baseRule = fs.readFileSync(path.join(ROOT, ruleFiles[0]), 'utf8');
 for (let i = 1; i < ruleFiles.length; i++) {
-  if (ruleContents[i] !== ruleContents[0]) {
+  const content = fs.readFileSync(path.join(ROOT, ruleFiles[i]), 'utf8');
+  if (content !== baseRule) {
     errors.push(`Rule drift: ${ruleFiles[i]} differs from ${ruleFiles[0]}`);
   }
+}
+const cursorRule = fs.readFileSync(path.join(ROOT, '.cursor/rules/define.mdc'), 'utf8').replace(/^---[\s\S]*?---\s*/, '');
+if (cursorRule !== baseRule) {
+  errors.push('Rule drift: .cursor/rules/define.mdc body differs from AGENTS.md');
 }
 
 // Check skills & commands exist
@@ -63,4 +74,4 @@ if (errors.length > 0) {
   process.exit(1);
 }
 
-process.stdout.write(`check-sync OK (${jsonFiles.length} JSON manifests, ${expectedSkills.length} skills/commands, ${ruleFiles.length} synced rule files)\n`);
+process.stdout.write(`check-sync OK (${jsonFiles.length} JSON manifests, ${expectedSkills.length} skills/commands, ${ruleFiles.length + 1} synced rule files)\n`);

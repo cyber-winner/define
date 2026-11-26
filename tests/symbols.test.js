@@ -14,7 +14,7 @@ const {
   readSlice,
   searchCode,
 } = require('../lib/symbols');
-const { getPersistentMap, syncRepoMap } = require('../lib/repomap');
+const { applyIgnoreFixes, detectIgnoreGaps, getPersistentMap, syncRepoMap } = require('../lib/repomap');
 
 test('extractOutlineFromText extracts JS functions, classes, and exact line spans', () => {
   const src = [
@@ -178,6 +178,25 @@ test('polyglot AST backends and cross-language dependency graph work across Go, 
     assert.equal(res.data.files['py/svc.py'].importedBy, 1);
     assert.equal(res.data.files['py/svc.py'].testFile, 'py/test_svc.py');
     assert.equal(res.data.files['src/util.rs'].importedBy, 1);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('detectIgnoreGaps and applyIgnoreFixes protect heavy directories from context scans', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'define-ign-'));
+  try {
+    fs.mkdirSync(path.join(tmp, 'dist'), { recursive: true });
+    fs.mkdirSync(path.join(tmp, 'node_modules'), { recursive: true });
+    fs.writeFileSync(path.join(tmp, '.gitignore'), 'node_modules/\n');
+
+    const gaps = detectIgnoreGaps(tmp);
+    assert.deepEqual(gaps, ['dist/']);
+
+    const fixed = applyIgnoreFixes(tmp);
+    assert.deepEqual(fixed.added, ['dist/']);
+    assert.equal(detectIgnoreGaps(tmp).length, 0);
+    assert.match(fs.readFileSync(path.join(tmp, '.antigravityignore'), 'utf8'), /dist\//);
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }

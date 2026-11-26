@@ -35,5 +35,14 @@
         ]
       }
     ]
+  },
+  "define-stop": {
+    "Stop": [
+      {
+        "type": "command",
+        "command": "node hooks/define-stop.js",
+        "timeout": 5
+      }
+    ]
   }
 }

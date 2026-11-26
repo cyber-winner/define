@@ -34,8 +34,11 @@ function installDetected(useLocal) {
 
   if (hasBin('claude')) {
     run('claude', ['plugin', 'marketplace', 'add', slugOrPath]);
+    run('claude', ['plugin', 'marketplace', 'update', 'define']);
     const r = run('claude', ['plugin', 'install', 'define@define']);
-    installed.push(`claude: ${r.status === 0 ? 'installed' : (r.stderr || r.stdout).trim()}`);
+    const u = run('claude', ['plugin', 'update', 'define@define']);
+    const ok = r.status === 0 || u.status === 0;
+    installed.push(`claude: ${ok ? 'installed/updated' : (r.stderr || r.stdout).trim()}`);
   }
 
   if (hasBin('codex')) {
@@ -75,7 +78,7 @@ function showStatus() {
 
   process.stdout.write(
     [
-      `DEFINE v1.1.0 (${ROOT})`,
+      `DEFINE v1.2.0 (${ROOT})`,
       `Backends: node=yes, python-ast=${pyOk ? 'yes' : 'no'}, rust-fast=${rustBin ? 'built' : 'fallback'}, go-ast=${goBin ? 'built' : 'fallback'}`,
       `CLIs on PATH: ${['claude', 'codex', 'agy', 'gemini', 'copilot'].filter(hasBin).join(', ') || 'none'}`,
     ].join('\n') + '\n'

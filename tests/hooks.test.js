@@ -176,13 +176,16 @@ test('PostToolUse nudges on large output (cooldown respected) and SubagentStart 
     );
     assert.match(fourth.hookSpecificOutput.additionalContext, /DEFINE: last Bash output/);
 
-    // Antigravity PostToolUse must return {}
+    // Antigravity PostToolUse must return {} while still recording toolCallsObserved
     const agyPost = runHook(
       'define-posttool.js',
       { conversationId: 'c1', workspacePaths: [tmp], toolCall: { name: 'run_command' }, tool_output: bigText },
       { DEFINE_STATE_DIR: stateDir }
     );
     assert.deepEqual(agyPost, {});
+    const cfg = require('../lib/config');
+    const agyStats = cfg.readStats('antigravity', tmp, { DEFINE_STATE_DIR: stateDir });
+    assert.equal(agyStats.toolCallsObserved, 5);
 
     const sub = runHook(
       'define-subagent.js',

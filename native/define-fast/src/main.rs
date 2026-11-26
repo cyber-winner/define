@@ -1,5 +1,7 @@
+mod ast;
+
 use std::env;
-use std::fs::File;
+use std::fs::{self, File};
 use std::io::{self, BufReader, Read};
 use std::process::{Command, ExitCode};
 
@@ -240,6 +242,37 @@ fn main() -> ExitCode {
     }
 
     match args[1].as_str() {
+        "ast" => {
+            if args.len() < 3 {
+                return ExitCode::from(2);
+            }
+            let filename = &args[2];
+            let max_sym = args.get(3).and_then(|s| s.parse().ok()).unwrap_or(80usize);
+            let mut src = String::new();
+            if filename == "-" {
+                let _ = io::stdin().read_to_string(&mut src);
+                let hint = args.get(4).map(String::as_str).unwrap_or("input.rs");
+                println!("{}", ast::result_to_json(&ast::parse_source(hint, &src, max_sym)));
+            } else {
+                match fs::read_to_string(filename) {
+                    Ok(content) => {
+                        println!("{}", ast::result_to_json(&ast::parse_source(filename, &content, max_sym)));
+                    }
+                    Err(e) => {
+                        eprintln!("{e}");
+                        return ExitCode::from(1);
+                    }
+                }
+            }
+            ExitCode::SUCCESS
+        }
+        "ast-batch" => {
+            let mut raw = String::new();
+            let _ = io::stdin().read_to_string(&mut raw);
+            let paths = ast::parse_json_string_array(&raw);
+            println!("{}", ast::parse_batch_paths(&paths, 60));
+            ExitCode::SUCCESS
+        }
         "count-lines" => {
             if args.len() < 3 {
                 return ExitCode::from(2);

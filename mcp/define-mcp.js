@@ -11,7 +11,7 @@ const {
 const { getPersistentMap } = require('../lib/repomap');
 const { condenseOutput } = require('../lib/condense');
 
-const SERVER_INFO = { name: 'define', version: '1.1.0' };
+const SERVER_INFO = { name: 'define', version: '1.2.0' };
 const PROTOCOL_VERSION = '2024-11-05';
 
 const TOOLS = [
