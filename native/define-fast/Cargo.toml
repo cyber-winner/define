@@ -1,0 +1,6 @@
+[package]
+name = "define-fast"
+version = "1.1.0"
+edition = "2021"
+description = "Zero-dependency native condenser and fast file line counter for DEFINE"
+license = "MIT"

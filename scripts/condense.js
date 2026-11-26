@@ -1,8 +1,13 @@
 #!/usr/bin/env node
 'use strict';
 
+const fs = require('fs');
+const path = require('path');
 const { spawnSync } = require('child_process');
 const { condenseOutput } = require('../lib/condense');
+
+const EXT = process.platform === 'win32' ? '.exe' : '';
+const NATIVE_FAST = path.resolve(__dirname, '..', 'bin', 'native', `define-fast${EXT}`);
 
 const argv = process.argv.slice(2);
 const dashIdx = argv.indexOf('--');
@@ -14,6 +19,14 @@ if (cmdArgs.length === 0) {
 }
 
 const command = cmdArgs.length === 1 ? cmdArgs[0] : cmdArgs.join(' ');
+
+if (process.env.DEFINE_NATIVE !== '0' && fs.existsSync(NATIVE_FAST)) {
+  const fast = spawnSync(NATIVE_FAST, ['run', '--', command], {
+    stdio: 'inherit',
+  });
+  process.exit(fast.status ?? 1);
+}
+
 const res = spawnSync(command, [], {
   shell: true,
   encoding: 'utf8',

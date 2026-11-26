@@ -19,6 +19,35 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node-version }}
-      - run: npm run check
-      - run: npm test
-      - run: npm run bench
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23'
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Build native Rust and Go helpers
+        run: npm run build:native -- --strict
+
+      - name: Run Rust tests
+        run: cargo test --manifest-path native/define-fast/Cargo.toml
+
+      - name: Run Go tests
+        working-directory: native/define-go
+        run: go test ./...
+
+      - name: Run Python AST tests
+        run: python -m unittest discover -s native/define_py -p "test_*.py"
+
+      - name: Validate manifests & rule parity
+        run: npm run check
+
+      - name: Run Node test suite
+        run: npm test
+
+      - name: Run offline evals & bench
+        run: |
+          npm run eval
+          npm run bench
+          node bin/define.js status

@@ -2,3 +2,8 @@ node_modules/
 .DS_Store
 *.log
 .env
+bin/native/
+native/define-fast/target/
+native/define_py/__pycache__/
+.define/
+evals/results/

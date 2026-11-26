@@ -194,3 +194,81 @@ test('PostToolUse nudges on large output (cooldown respected) and SubagentStart 
     fs.rmSync(tmp, { recursive: true, force: true });
   }
 });
+
+test('PreCompact preserves handoff across compaction, Stop records telemetry, and PreToolUse rewrites safe git/strict commands', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'define-v11-'));
+  try {
+    const stateDir = path.join(tmp, 'state');
+    const transcript = path.join(tmp, 'transcript.jsonl');
+    fs.writeFileSync(
+      transcript,
+      [
+        JSON.stringify({
+          message: {
+            usage: { input_tokens: 100, cache_read_input_tokens: 400, output_tokens: 50 },
+            content: [{ type: 'tool_use', name: 'mcp__define__define_slice', input: { path: 'a.js' } }],
+          },
+        }),
+        JSON.stringify({
+          message: {
+            usage: { input_tokens: 80, cache_read_input_tokens: 320, output_tokens: 30 },
+            content: [{ type: 'tool_use', name: 'Edit', input: { file_path: 'src/app.js' } }],
+          },
+        }),
+      ].join('\n') + '\n',
+      'utf8'
+    );
+
+    runHook(
+      'define-compact.js',
+      { cwd: tmp, transcript_path: transcript, trigger: 'auto' },
+      { DEFINE_STATE_DIR: stateDir, CLAUDE_PLUGIN_ROOT: '/p' }
+    );
+
+    const resumed = runHook(
+      'define-session.js',
+      { cwd: tmp, source: 'compact' },
+      { DEFINE_STATE_DIR: stateDir, CLAUDE_PLUGIN_ROOT: '/p' }
+    );
+    assert.match(resumed.hookSpecificOutput.additionalContext, /COMPACT HANDOFF/);
+    assert.match(resumed.hookSpecificOutput.additionalContext, /src\/app\.js/);
+
+    runHook(
+      'define-stop.js',
+      { cwd: tmp, transcript_path: transcript },
+      { DEFINE_STATE_DIR: stateDir, CLAUDE_PLUGIN_ROOT: '/p' }
+    );
+    const stats = runHook(
+      'define-prompt.js',
+      { cwd: tmp, prompt: '/define stats' },
+      { DEFINE_STATE_DIR: stateDir, CLAUDE_PLUGIN_ROOT: '/p' }
+    );
+    assert.match(stats.hookSpecificOutput.additionalContext, /apiTurns=2/);
+    assert.match(stats.hookSpecificOutput.additionalContext, /cacheHit=80%/);
+    assert.match(stats.hookSpecificOutput.additionalContext, /defineTools=1\/2/);
+
+    // PreToolUse safe git log pagination rewrite on Claude & Antigravity, skipped on Codex
+    const claudeGit = runHook(
+      'define-pretool.js',
+      { cwd: tmp, tool_name: 'Bash', tool_input: { command: 'git log' } },
+      { DEFINE_STATE_DIR: stateDir, CLAUDE_PLUGIN_ROOT: '/p' }
+    );
+    assert.equal(claudeGit.hookSpecificOutput.updatedInput.command, 'git --no-pager log -n 20 --oneline');
+
+    const agyGit = runHook(
+      'define-pretool.js',
+      { conversationId: 'c1', workspacePaths: [tmp], toolCall: { name: 'run_command', args: { CommandLine: 'git log' } } },
+      { DEFINE_STATE_DIR: stateDir }
+    );
+    assert.equal(agyGit.overwrite.CommandLine, 'git --no-pager log -n 20 --oneline');
+
+    const codexGit = runHook(
+      'define-pretool.js',
+      { cwd: tmp, tool_name: 'shell', tool_input: { command: 'git log' } },
+      { DEFINE_STATE_DIR: stateDir, PLUGIN_DATA: stateDir, CLAUDE_PLUGIN_ROOT: '/p' }
+    );
+    assert.equal(codexGit.hookSpecificOutput?.updatedInput, undefined);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});

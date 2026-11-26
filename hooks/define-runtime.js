@@ -96,23 +96,22 @@ function emitSubagentStart(host, context) {
   });
 }
 
-function emitPreTool(host, { decision = 'allow', reason = '', additionalContext = '' } = {}) {
+function emitPreTool(host, { decision = 'allow', reason = '', additionalContext = '', updatedInput = null } = {}) {
   const isDeny = decision === 'deny';
 
   if (host === 'antigravity') {
     if (isDeny) return writeJson({ decision: 'deny', reason: reason || 'Blocked by DEFINE token guard.' });
+    if (updatedInput) return writeJson({ decision: 'allow', overwrite: updatedInput });
     return writeJson({ decision: 'allow' });
   }
 
   if (host === 'gemini') {
     if (isDeny) return writeJson({ decision: 'deny', reason: reason || 'Blocked by DEFINE token guard.' });
-    if (additionalContext) {
-      return writeJson({
-        hookSpecificOutput: {
-          hookEventName: 'BeforeTool',
-          additionalContext,
-        },
-      });
+    if (updatedInput || additionalContext) {
+      const hookSpecificOutput = {};
+      if (updatedInput) hookSpecificOutput.tool_input = updatedInput;
+      if (additionalContext) hookSpecificOutput.additionalContext = additionalContext;
+      return writeJson({ decision: 'allow', hookSpecificOutput });
     }
     return writeJson({});
   }
@@ -125,12 +124,13 @@ function emitPreTool(host, { decision = 'allow', reason = '', additionalContext 
       });
     }
     const out = { permissionDecision: 'allow' };
+    if (updatedInput) out.modifiedArgs = updatedInput;
     if (additionalContext) out.additionalContext = additionalContext;
     return writeJson(out);
   }
 
   if (host === 'codex') {
-    // Codex rejects permissionDecision: "allow"; omit it when allowing
+    // Codex rejects permissionDecision: "allow" and updatedInput; omit them when allowing
     if (isDeny) {
       return writeJson({
         hookSpecificOutput: {
@@ -161,14 +161,14 @@ function emitPreTool(host, { decision = 'allow', reason = '', additionalContext 
       },
     });
   }
-  if (additionalContext) {
-    return writeJson({
-      hookSpecificOutput: {
-        hookEventName: 'PreToolUse',
-        permissionDecision: 'allow',
-        additionalContext,
-      },
-    });
+  if (updatedInput || additionalContext) {
+    const hookSpecificOutput = {
+      hookEventName: 'PreToolUse',
+      permissionDecision: 'allow',
+    };
+    if (updatedInput) hookSpecificOutput.updatedInput = updatedInput;
+    if (additionalContext) hookSpecificOutput.additionalContext = additionalContext;
+    return writeJson({ hookSpecificOutput });
   }
   return writeJson({});
 }

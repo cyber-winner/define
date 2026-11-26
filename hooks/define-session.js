@@ -10,6 +10,7 @@ const {
 } = require('../lib/config');
 const { getDefineInstructions } = require('../lib/instructions');
 const { getPersistentMap } = require('../lib/repomap');
+const { consumeHandoff } = require('../lib/telemetry');
 const { emitSessionStart, readStdinJson } = require('./define-runtime');
 
 async function main() {
@@ -27,6 +28,10 @@ async function main() {
   }
 
   let context = getDefineInstructions(mode);
+  if (isCompact) {
+    const handoff = consumeHandoff(host, projectRoot);
+    if (handoff) context += '\n\n' + handoff;
+  }
   if (process.env.DEFINE_MAP !== '0') {
     try {
       const map = getPersistentMap(projectRoot, { budget: 1800 });

@@ -58,6 +58,28 @@
           }
         ]
       }
+    ],
+    "PreCompact": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node -e \"require(require('path').join((process.env.CLAUDE_PLUGIN_ROOT||'.').split(String.fromCharCode(92)).join('/'),'hooks/define-compact.js'))\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node -e \"require(require('path').join((process.env.CLAUDE_PLUGIN_ROOT||'.').split(String.fromCharCode(92)).join('/'),'hooks/define-stop.js'))\"",
+            "timeout": 5
+          }
+        ]
+      }
     ]
   }
 }

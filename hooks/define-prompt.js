@@ -60,9 +60,17 @@ async function main() {
     const s = readStats(host, projectRoot);
     const estTok = Math.round((s.estimatedCharsSaved || 0) / 4);
     const current = readMode(host, projectRoot) || getDefaultMode();
+    const apiIn = s.apiInputTokens || 0;
+    const apiCache = s.apiCacheReadTokens || 0;
+    const apiOut = s.apiOutputTokens || 0;
+    const totalIn = apiIn + apiCache;
+    const cachePct = totalIn > 0 ? Math.round((apiCache / totalIn) * 100) : 0;
+    const apiPart = s.apiTurns
+      ? `, apiTurns=${s.apiTurns}, apiIn=${apiIn}, cacheHit=${cachePct}%, apiOut=${apiOut}, defineTools=${s.defineToolCalls || 0}/${(s.defineToolCalls || 0) + (s.rawToolCalls || 0)}`
+      : '';
     emitUserPrompt(
       host,
-      `DEFINE STATS (mode=${current}): blockedReads=${s.blockedReads}, blockedCommands=${s.blockedCommands}, largeOutputNudges=${s.largeOutputNudges}, toolCallsObserved=${s.toolCallsObserved}, estTokensSaved~=${estTok}. Report in 1 concise line.`
+      `DEFINE STATS (mode=${current}): blockedReads=${s.blockedReads || 0}, blockedCommands=${s.blockedCommands || 0}, rewrittenCommands=${s.rewrittenCommands || 0}, largeOutputNudges=${s.largeOutputNudges || 0}, estTokensSaved~=${estTok}${apiPart}. Report in 1 concise line.`
     );
     return;
   }

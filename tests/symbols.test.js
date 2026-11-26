@@ -148,3 +148,37 @@ test('syncRepoMap persists .define/map.md and .define/map.json and incrementally
     fs.rmSync(tmp, { recursive: true, force: true });
   }
 });
+
+test('polyglot AST backends and cross-language dependency graph work across Go, Python, Rust, JS', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'define-poly-'));
+  try {
+    fs.writeFileSync(path.join(tmp, 'go.mod'), 'module example.com/app\n\ngo 1.21\n');
+    fs.mkdirSync(path.join(tmp, 'internal', 'store'), { recursive: true });
+    fs.mkdirSync(path.join(tmp, 'cmd'), { recursive: true });
+    fs.writeFileSync(path.join(tmp, 'internal', 'store', 'db.go'), 'package store\n\ntype DB struct{}\n\nfunc (d *DB) Ping() bool { return true }\n');
+    fs.writeFileSync(path.join(tmp, 'cmd', 'main.go'), 'package main\n\nimport "example.com/app/internal/store"\n\nfunc main() { _ = (&store.DB{}).Ping() }\n');
+
+    fs.mkdirSync(path.join(tmp, 'py'), { recursive: true });
+    fs.writeFileSync(path.join(tmp, 'py', 'svc.py'), '@staticmethod\ndef check(val):\n    return val\n');
+    fs.writeFileSync(path.join(tmp, 'py', 'test_svc.py'), 'from py.svc import check\nassert check(1) == 1\n');
+
+    fs.mkdirSync(path.join(tmp, 'src'), { recursive: true });
+    fs.writeFileSync(path.join(tmp, 'src', 'util.rs'), 'pub fn norm() {}\n');
+    fs.writeFileSync(path.join(tmp, 'src', 'lib.rs'), 'mod util;\npub fn boot() {}\n');
+
+    const pyOutline = getOutline('py/svc.py', { root: tmp });
+    assert.equal(pyOutline.symbols[0].name, 'check');
+    assert.equal(pyOutline.symbols[0].startLine, 1);
+
+    const goOutline = getOutline('internal/store/db.go', { root: tmp });
+    assert.ok(goOutline.symbols.some((s) => s.name === 'Ping'));
+
+    const res = syncRepoMap(tmp);
+    assert.equal(res.data.files['internal/store/db.go'].importedBy, 1);
+    assert.equal(res.data.files['py/svc.py'].importedBy, 1);
+    assert.equal(res.data.files['py/svc.py'].testFile, 'py/test_svc.py');
+    assert.equal(res.data.files['src/util.rs'].importedBy, 1);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});

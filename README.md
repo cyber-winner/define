@@ -1,84 +1,61 @@
 # define
 
-**Zero-dependency token-efficiency plugin for Claude Code, Codex, Antigravity, Gemini CLI, and GitHub Copilot CLI.**
+**Polyglot, token-lean, best-code plugin for Claude Code, Codex, Antigravity, Gemini CLI, and GitHub Copilot CLI.**
 
-AI coding agents burn most of their context window on blind full-file reads, noisy test/build logs, lockfiles, bloated boilerplate, and retry loops from missed callers. **define** fixes both the **plumbing** and the **coding discipline** so agents produce the **shortest, best code** with **minimal tokens**.
+**define** cuts token waste across the whole workflow without trading away accuracy, edge cases, or tests—combining **Node.js**, **Rust**, **Go**, **Python**, and **TypeScript** where each language performs best, while always working zero-setup from a plain GitHub clone.
 
 ## Install from GitHub
 
-**Claude Code** (two prompts):
-```text
-/plugin marketplace add cyber-winner/define
-```
-```text
-/plugin install define@define
-```
-
-**Codex**:
+**Auto-install across all detected CLIs (plus compile optional Rust/Go accelerators):**
 ```bash
-codex plugin marketplace add cyber-winner/define
-codex plugin add define@define
-```
-*(Open `/hooks` in Codex once to trust the lifecycle hooks, then start a new thread.)*
-
-**Antigravity**:
-```bash
-agy plugin install https://github.com/cyber-winner/define
+git clone https://github.com/cyber-winner/define && node define/bin/define.js install
 ```
 
-**Gemini CLI**:
-```bash
-gemini extensions install https://github.com/cyber-winner/define
-node ~/.gemini/extensions/define/scripts/install-gemini-hooks.js
-```
+Or install natively per agent directly from GitHub:
 
-**GitHub Copilot CLI**:
-```bash
-copilot plugin marketplace add cyber-winner/define
-copilot plugin install define@define
-```
+- **Claude Code**: `/plugin marketplace add cyber-winner/define` → `/plugin install define@define`
+- **Codex**: `codex plugin marketplace add cyber-winner/define && codex plugin add define@define` *(trust hooks in `/hooks`)*
+- **Antigravity**: `agy plugin install https://github.com/cyber-winner/define`
+- **Gemini CLI**: `gemini extensions install https://github.com/cyber-winner/define && node ~/.gemini/extensions/define/scripts/install-gemini-hooks.js`
+- **GitHub Copilot CLI**: `copilot plugin marketplace add cyber-winner/define && copilot plugin install define@define`
 
-See [INSTALL.md](INSTALL.md) for local checkouts, fallback rule files, and uninstall commands.
+See [INSTALL.md](INSTALL.md) for local checkouts, fallback rules, and uninstall commands.
 
-## What ships inside
+## Polyglot Architecture
 
-### 1. Zero-dependency MCP server (`mcp/define-mcp.js`)
-Five small-schema tools (~350 tokens schema overhead total, zero npm dependencies, Node >= 18):
+| Layer | Language / Runtime | Role | Fallback |
+|---|---|---|---|
+| **MCP & Hook Orchestrator** | Node.js >= 18 (`mcp/`, `hooks/`, `lib/`) | Cross-host MCP stdio server & lifecycle hooks | Always available |
+| **Ultra-Fast Condenser** | Rust (`native/define-fast`) | ~2ms startup test/diff/ANSI output condensing & line counting | [lib/condense.js](lib/condense.js) |
+| **Go AST Extractor** | Go stdlib `go/parser` (`native/define-go`) | Exact Go symbols, method receivers, structs, & `go.mod` imports (batch + single) | Regex in [lib/symbols.js](lib/symbols.js) |
+| **Python AST Extractor** | Python `ast` (`native/define_py`) | Exact Python decorators, `async def`, `end_lineno`, & relative imports (batched) | Regex in [lib/symbols.js](lib/symbols.js) |
+| **TypeScript AST** | Workspace `typescript` API | Exact `.ts`/`.tsx`/`.js` AST symbol spans when installed in repo | Multi-line regex in [lib/symbols.js](lib/symbols.js) |
 
-| Tool | Purpose |
-|------|---------|
-| `define_map` | Character-budgeted repository symbol map; auto-loads & syncs `.define/map.json`, or saves `.define/map.md` when `save=true` |
-| `define_outline` | File symbol skeleton with exact `start-end` line ranges |
-| `define_slice` | Read only a named symbol body or bounded line range |
-| `define_search` | Grouped `rg`/Node search capped by `max_matches` and trimmed lines |
-| `define_run` | Run commands/tests/diffs and condense ANSI/spinners/passing noise while keeping all errors and exit codes |
+Supported repo mapping & dependency-graph languages: **JS/TS, Python, Go, Rust, C/C++, Java, Kotlin, C#, Ruby, PHP, Swift, Shell, Markdown, JSON/YAML/TOML**.
 
-### 2. Cross-host lifecycle hooks (`hooks/`)
-- `SessionStart`: injects the ~230-token protocol and a 1-screen repo symbol map once per session.
-- `PreToolUse` / `BeforeTool`: blocks unbounded reads of lockfiles, minified assets, and large files (`>250` lines in `strict`, `>600` lines in `balanced`) and embeds the file's symbol outline in the denial so the next call is surgical; also blocks unbounded `find` / large `cat`.
-- `PostToolUse` / `AfterTool`: records estimated token savings and nudges once (cooldown-limited) on huge unfiltered outputs.
-- `SubagentStart`: injects a 2-line surgical-citation directive into spawned subagents.
-- `UserPromptSubmit` / `BeforeAgent`: handles `/define` mode switching and `/define stats` with **zero** extra prompt tokens on normal turns.
+## Core Capabilities
 
-### 3. Modes & Skills
-
-Switch session intensity at any time with `/define [strict|balanced|light|off|stats|default <mode>]`:
-
-| Mode | Unbounded read guard | Shell guard | Output style |
-|------|----------------------|-------------|--------------|
-| `strict` | Blocks `>250` lines (with outline) | Blocks `cat >220` lines, `find`, raw `grep -r` | Ultra-terse bullets/code |
-| `balanced` *(default)* | Blocks `>600` lines & lockfiles; tips `>250` lines | Blocks `cat >450` lines & unbounded `find` | Concise, complete |
-| `light` | Non-blocking tips only | Non-blocking | Concise |
-| `off` | Disabled | Disabled | Default host behavior |
-
-Skills & slash commands: `/define`, `/define-map` (persists `.define/map.md` + `.define/map.json` for instant automatic reuse in future sessions), `/define-slice`, `/define-budget`, `/define-audit`, `/define-help`.
+1. **Zero-dep MCP server (`mcp/define-mcp.js`)**: `define_map`, `define_outline`, `define_slice`, `define_search`, `define_run`.
+2. **Persistent Repo Map + Centrality Graph (`/define-map`)**:
+   - Generates `.define/map.md` + incremental `.define/map.json` (`mtime`/`size` cache), dependency hubs (`importedBy`), and linked test files.
+   - Reused and incrementally refreshed automatically on future `SessionStart` turns so the AI never re-learns the repo structure.
+3. **Lifecycle Guardrails, Rewriting, Compaction Handoff & Telemetry (`hooks/`)**:
+   - `PreToolUse` / `BeforeTool`: blocks unbounded reads of lockfiles, minified assets, and large files (embedding the file's symbol outline in the denial), guards unbounded `find`/`cat`, safely paginates bare `git log`/`git diff`, and auto-condenses tests in `strict` mode (or `DEFINE_AUTO_CONDENSE=1`).
+   - `PreCompact` + `SessionStart`: saves modified files and last error across context compaction so compacted sessions don't re-read files.
+   - `Stop` + `/define stats`: parses real session transcript telemetry (`apiTurns`, `apiInputTokens`, `cacheHit%`, `apiOutputTokens`, `defineTools` ratio) alongside guardrail savings.
+4. **Modes & Skills**: `/define [strict|balanced|light|off|stats|default <mode>]`, `/define-map`, `/define-slice`, `/define-budget`, `/define-audit`, `/define-help`.
 
 ## Verify locally
 
 ```bash
-npm run check   # Validate all 16 JSON manifests, skills/commands, and rule parity
-npm test        # Run unit, hook contract, and MCP stdio protocol tests
-npm run bench   # Measure outline+slice and log-condenser byte/token savings
+npm run build:native   # Compile optional Rust & Go helpers into bin/native/
+npm run check          # Validate manifests, skills/commands, and rule parity
+npm test               # Run Node unit, hook, and MCP tests
+npm run test:rust      # Run Rust unit tests
+npm run test:go        # Run Go AST unit tests
+npm run test:py        # Run Python AST unit tests
+npm run eval           # Run offline A/B token + correctness eval suite
+npm run bench          # Run micro byte/token savings benchmark
 ```
 
 ## License

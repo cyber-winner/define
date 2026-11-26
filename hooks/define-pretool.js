@@ -60,6 +60,44 @@ function getShellCommand(args) {
   return String(args.command || args.CommandLine || args.cmd || '').trim();
 }
 
+function getShellArgKey(args) {
+  if (args.CommandLine !== undefined) return 'CommandLine';
+  if (args.cmd !== undefined) return 'cmd';
+  return 'command';
+}
+
+const CONDENSE_SCRIPT = path.resolve(__dirname, '..', 'scripts', 'condense.js');
+const CONDENSABLE_CMD_RE = /^\s*(?:npm\s+test\b|npx\s+(?:vitest|jest|mocha)\b|(?:vitest|jest|pytest|mocha)\b|go\s+test\b|cargo\s+test\b|node\s+--test\b|git\s+(?:--no-pager\s+)?diff\b)/;
+
+function maybeRewriteShellCommand(command, args, mode, host) {
+  if (!command || host === 'codex' || args.IsDaemon) return null;
+  if (/[|;&><`\n]|\$\(/.test(command)) return null;
+  if (command.includes('scripts/condense.js') || command.includes('define-condense')) return null;
+
+  const key = getShellArgKey(args);
+  let rewritten = null;
+
+  // Always add safe pagination limits to bare git log / git diff
+  if (/^\s*git\s+log\s*$/.test(command)) {
+    rewritten = 'git --no-pager log -n 20 --oneline';
+  } else if (/^\s*git\s+diff\b/.test(command) && !/--no-pager|--stat|--name-only|--quiet/.test(command)) {
+    rewritten = command.replace(/^\s*git\s+/, 'git --no-pager ');
+  }
+
+  const autoCondense =
+    process.env.DEFINE_AUTO_CONDENSE !== '0' &&
+    (mode === 'strict' || process.env.DEFINE_AUTO_CONDENSE === '1');
+
+  if (autoCondense && CONDENSABLE_CMD_RE.test(rewritten || command) && fs.existsSync(CONDENSE_SCRIPT)) {
+    const target = rewritten || command;
+    const quotedScript = JSON.stringify(CONDENSE_SCRIPT);
+    rewritten = `node ${quotedScript} -- ${target}`;
+  }
+
+  if (!rewritten || rewritten === command) return null;
+  return { ...args, [key]: rewritten };
+}
+
 function resolveFilePath(filePath, projectRoot) {
   if (!filePath || filePath.includes('\0')) return null;
   return path.isAbsolute(filePath) ? path.resolve(filePath) : path.resolve(projectRoot, filePath);
@@ -229,6 +267,15 @@ async function main() {
         return s;
       });
       emitPreTool(host, { decision: 'deny', reason: check.reason });
+      return;
+    }
+    const updatedInput = maybeRewriteShellCommand(command, args, mode, host);
+    if (updatedInput) {
+      updateStats(host, projectRoot, (s) => {
+        s.rewrittenCommands = (s.rewrittenCommands || 0) + 1;
+        return s;
+      });
+      emitPreTool(host, { decision: 'allow', updatedInput });
       return;
     }
   }
